@@ -93,9 +93,12 @@ def offer_clis(home: Path, agents: list[str], tty, assume_yes: bool) -> None:
         label = AGENTS[name]["label"]
         if tty:
             tty.write(f"\n  {label} is not installed. Installing it runs:\n    {command}\n")
-            if not (assume_yes or confirm(tty, f"  run it?")):
+            if not (assume_yes or confirm(tty, "  run it?")):
                 continue
         elif not assume_yes:
+            # Never pipe a remote script into a shell with nobody watching.
+            print(f"{label} is not installed. Install it with:\n    {command}")
+            print("  (or re-run with --with-clis --yes to let this do it)")
             continue
         print(f"installing {label}: {command}")
         subprocess.run(["sh", str(script), "install", name], check=False)
@@ -345,8 +348,9 @@ def main() -> int:
         print("no agents selected; nothing to do. Use --all or --only <agent>.", file=sys.stderr)
         return 2
 
-    if args.with_clis and not args.dry_run:
-        offer_clis(home, agents, tty, args.yes)
+    # Offer missing CLIs when asked, or whenever a human is present to say no.
+    if (args.with_clis or tty) and not args.dry_run:
+        offer_clis(home, agents, tty, args.yes and args.with_clis)
 
     try:
         return Installer(

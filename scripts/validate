@@ -20,6 +20,7 @@ from libsetup import (
     STATE_PATH,
     file_hash,
     instruction_hash,
+    links_outside,
     normalize_registry_path,
     tree_hash,
 )
@@ -139,7 +140,7 @@ def validate_repo(errors: list[str]) -> dict:
             error(errors, f"instruction source {name}: hash mismatch")
     for agent in sorted(AGENTS):
         expected = instructions.get("installed", {}).get(agent)
-        actual = instruction_hash(REPO, agent)
+        actual = instruction_hash(REPO, agent, manifest.get("skills", {}))
         if expected != actual:
             error(errors, f"instruction for {agent}: manifest {expected} != composed {actual}")
 
@@ -196,6 +197,9 @@ def validate_install(home: Path, manifest: dict, errors: list[str]) -> None:
         installed = canonical / name
         if not installed.is_dir():
             error(errors, f"installed skill missing: {installed}")
+        elif links_outside(installed, canonical):
+            # Deliberately owned elsewhere (a plugin or checkout); not ours to pin.
+            continue
         elif tree_hash(installed) != item.get("tree_sha256"):
             error(errors, f"installed skill drift: {installed}")
 

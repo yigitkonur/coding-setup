@@ -26,6 +26,7 @@ from libsetup import (
     entry_exists,
     file_hash,
     instruction_bytes,
+    links_outside,
     load_json,
     move_entry,
     normalize_registry_path,
@@ -107,12 +108,14 @@ def offer_clis(home: Path, agents: list[str], tty, assume_yes: bool) -> None:
 # --- installer ---------------------------------------------------------------
 
 class Installer:
-    def __init__(self, home, agents, dry_run, prune_managed, with_skills):
+    def __init__(self, home, agents, dry_run, prune_managed, with_skills, replace_links=False):
         self.home = home
         self.agents = agents
         self.dry_run = dry_run
         self.prune_managed = prune_managed
         self.with_skills = with_skills
+        self.replace_links = replace_links
+        self.kept_links: list[str] = []
         self.manifest = json.loads(MANIFEST_PATH.read_text())
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         self.backup_root = home / BACKUP_ROOT / "backups" / f"{stamp}-{os.getpid()}"
@@ -271,7 +274,11 @@ class Installer:
                         self.retire(self.home / mirror / name)
 
         for name in names:
-            self.install_entry(REPO / "skills" / name, canonical / name)
+            destination = canonical / name
+            if not self.replace_links and links_outside(destination, canonical):
+                self.kept_links.append(f"{name} -> {os.readlink(destination)}")
+                continue
+            self.install_entry(REPO / "skills" / name, destination)
 
         self.install_entry(
             REPO / "instructions" / MISSION_PROTOCOL, self.home / MISSION_PROTOCOL, 0o644
@@ -280,7 +287,9 @@ class Installer:
         for agent in self.agents:
             spec = AGENTS[agent]
             self.install_bytes(
-                self.home / spec["instructions"], instruction_bytes(REPO, agent), 0o600
+                self.home / spec["instructions"],
+                instruction_bytes(REPO, agent, self.manifest["skills"]),
+                0o600,
             )
             if spec["discovery"] == "symlinks" and names:
                 self.apply_symlinks(agent, names, canonical)
@@ -306,6 +315,13 @@ class Installer:
             [sys.executable, str(REPO / "scripts" / "validate"), "--home", str(self.home)],
             check=True,
         )
+        if self.kept_links:
+            print(f"\nLeft {len(self.kept_links)} skill(s) alone — they are symlinks to another")
+            print("source of truth (a plugin or checkout). Pass --replace-links to overwrite:")
+            for item in self.kept_links[:5]:
+                print(f"  {item}")
+            if len(self.kept_links) > 5:
+                print(f"  ... and {len(self.kept_links) - 5} more")
         if self.actions:
             print(f"\nInstalled {len(names)} skills for: {', '.join(sorted(self.agents))}")
             print(f"Backup: {self.backup_root}")
@@ -323,6 +339,8 @@ def main() -> int:
     parser.add_argument("--no-skills", action="store_true", help="instructions only")
     parser.add_argument("--with-clis", action="store_true", help="also install missing agent CLIs")
     parser.add_argument("--yes", "-y", action="store_true", help="assume yes; never prompt")
+    parser.add_argument("--replace-links", action="store_true",
+                        help="overwrite skills that are symlinks to another source of truth")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--prune-managed", action="store_true",
                         help="retire skills a previous install managed but the manifest dropped")
@@ -354,7 +372,8 @@ def main() -> int:
 
     try:
         return Installer(
-            home, agents, args.dry_run, args.prune_managed, not args.no_skills
+            home, agents, args.dry_run, args.prune_managed, not args.no_skills,
+            args.replace_links,
         ).run()
     except (RuntimeError, subprocess.CalledProcessError) as exc:
         print(f"install failed: {exc}", file=sys.stderr)

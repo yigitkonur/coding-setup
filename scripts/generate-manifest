@@ -97,7 +97,9 @@ def main() -> int:
         "instructions": {
             "sources": sources,
             # What each agent's file must hash to once installed: contract + overlay.
-            "installed": {agent: instruction_hash(REPO, agent) for agent in sorted(AGENTS)},
+            "installed": {
+                agent: instruction_hash(REPO, agent, skills) for agent in sorted(AGENTS)
+            },
         },
     }
     write_json(lock_path, payload)

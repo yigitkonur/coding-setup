@@ -43,6 +43,7 @@ CLI what it could actually see — not inferred from documentation.
 --dry-run                          print every change, make none
 --yes                              never prompt
 --prune-managed                    retire skills a past install left behind
+--replace-links                    overwrite skills symlinked to another source
 --home PATH                        target a different HOME (for testing)
 ```
 
@@ -86,6 +87,12 @@ The restore is itself recoverable — files it displaces go to a new backup.
 Your own skills and registry entries are left alone. The installer refuses to
 overwrite a real directory that happens to share a name with a shipped skill.
 
+If one of your skills is a **symlink** to somewhere else — a plugin, a checkout
+you develop in — that link is a statement that something else owns it. The
+installer leaves it exactly as it is and tells you which ones it skipped, rather
+than silently freezing a copy and cutting you off from upstream updates. Pass
+`--replace-links` if you actually want the shipped version.
+
 ## Requirements
 
 `git` and `python3`. Both are already there if you've installed Xcode command
@@ -106,11 +113,17 @@ scripts/validate --home ~   # also verify what is installed
 tests/run                   # the full suite
 ```
 
-`instructions/AGENTS.md` is the single contract, installed verbatim to all four
-agents — there are no per-agent copies to drift. An agent needing extra lines
-gets an `instructions/<agent>.extra.md` overlay, appended at install time.
-`scripts/libsetup.py` holds the agent table; it is the only place routing is
-defined.
+`instructions/AGENTS.md` is the single contract — there are no per-agent copies
+to drift. Two things are genuinely per-agent and are applied at install time
+rather than by forking the file:
+
+- **The skill-invocation prefix.** Codex names skills `$tdd`; Claude, Droid and
+  Antigravity use `/tdd`. The rewrite only touches backtick-quoted names that
+  are actually in the manifest, so no unrelated text can be caught by it.
+- **An optional `instructions/<agent>.extra.md` overlay**, appended verbatim.
+
+`scripts/libsetup.py` holds the agent table; it is the only place routing,
+prefixes and overlays are defined.
 
 ## Credits
 

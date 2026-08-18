@@ -1,6 +1,6 @@
 {
   "schema": "coding-setup-lock/v1",
-  "generated_at": "2026-08-18T21:24:09.824771+00:00",
+  "generated_at": "2026-08-18T22:01:58.441959+00:00",
   "skill_count": 80,
   "skills": {
     "ask-matt": {
@@ -968,7 +968,7 @@
     "sources": {
       "agents": {
         "path": "instructions/AGENTS.md",
-        "sha256": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb"
+        "sha256": "6dc410987039a1f2f16f91ed0d9abec8e199a14a2ab8a0d0622f9daf494a3697"
       },
       "gemini_extra": {
         "path": "instructions/gemini.extra.md",
@@ -980,10 +980,10 @@
       }
     },
     "installed": {
-      "claude": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
-      "codex": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
-      "droid": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
-      "gemini": "3bf4a8c22da13d1ebd9442c63e9190c8dbe589f0b836c067547c434d573e8795"
+      "claude": "6dc410987039a1f2f16f91ed0d9abec8e199a14a2ab8a0d0622f9daf494a3697",
+      "codex": "2bccac48e37f71e2d17b33ae1bcdf4cb9d50fc10d463897166b6ffd16e6ea185",
+      "droid": "6dc410987039a1f2f16f91ed0d9abec8e199a14a2ab8a0d0622f9daf494a3697",
+      "gemini": "9bc160039da660a2402a033620c3a3888e81aa67cf329f68377dec157ceb2801"
     }
   }
 }

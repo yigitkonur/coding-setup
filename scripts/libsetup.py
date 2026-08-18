@@ -115,6 +115,9 @@ AGENTS = {
         "home": ".codex",
         "instructions": ".codex/AGENTS.md",
         "discovery": "native",
+        # Codex's own prompt: "If the user names an available skill (with
+        # `$SkillName` or plain text)". The other three use /skill-name.
+        "prefix": "$",
     },
     "claude": {
         "label": "Claude Code",
@@ -147,21 +150,45 @@ BACKUP_ROOT = ".coding-setup"
 MISSION_PROTOCOL = "MISSION_PROTOCOL.md"
 
 
-def instruction_bytes(repo: Path, agent: str) -> bytes:
-    """The exact bytes installed for one agent: shared contract + optional overlay.
+def instruction_bytes(repo: Path, agent: str, skills: Iterable[str]) -> bytes:
+    """The exact bytes installed for one agent.
 
-    One contract file serves every agent, so the four copies cannot drift. An
-    agent that needs extra lines ships instructions/<agent>.extra.md.
+    One contract file serves every agent, so the copies cannot drift. Two things
+    are genuinely per-agent and are applied here rather than by forking the file:
+
+      - the skill-invocation prefix (Codex names skills `$tdd`, the rest `/tdd`),
+        rewritten only for known skill names so no unrelated text can be touched;
+      - an optional instructions/<agent>.extra.md overlay, appended.
     """
-    data = (repo / "instructions" / "AGENTS.md").read_bytes()
+    text = (repo / "instructions" / "AGENTS.md").read_text()
+    prefix = AGENTS[agent].get("prefix", "/")
+    if prefix != "/":
+        for name in skills:
+            text = text.replace(f"`/{name}`", f"`{prefix}{name}`")
+    data = text.encode()
     extra = repo / "instructions" / f"{agent}.extra.md"
     if extra.is_file():
         data += extra.read_bytes()
     return data
 
 
-def instruction_hash(repo: Path, agent: str) -> str:
-    return hashlib.sha256(instruction_bytes(repo, agent)).hexdigest()
+def instruction_hash(repo: Path, agent: str, skills: Iterable[str]) -> str:
+    return hashlib.sha256(instruction_bytes(repo, agent, skills)).hexdigest()
+
+
+def links_outside(entry: Path, root: Path) -> bool:
+    """True when `entry` is a symlink deliberately pointing somewhere else.
+
+    A skill symlinked to a plugin or a dev checkout is a statement that another
+    source of truth owns it. Overwriting that with a frozen copy silently breaks
+    the user's updates, so the installer leaves it alone unless told otherwise.
+    """
+    if not entry.is_symlink():
+        return False
+    try:
+        return root.resolve(strict=False) not in entry.resolve(strict=False).parents
+    except OSError:
+        return True
 
 
 def detect(home: Path, agent: str) -> bool:

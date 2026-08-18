@@ -38,8 +38,8 @@ Own the outcome. Ground decisions in current instructions, code, tests, and Git 
   separate request.
 - **Isolation** — `/using-git-worktrees` when dirty or concurrent work needs
   isolation; `/resolving-merge-conflicts` only during an active merge/rebase.
-- **Agent docs** — `/writing-for-agents` for skills, `AGENTS.md`, or
-  `CLAUDE.md`; keep one source of truth.
+- **Agent docs** — `/writing-for-agents` for skills, `AGENTS.md`, `CLAUDE.md`,
+  or `GEMINI.md`; keep one source of truth.
 
 All other skills follow their descriptions; explicit-only skills run only when
 the user names them.

@@ -103,9 +103,10 @@ class InstallTest(Base):
             contract = (REPO / "instructions" / "AGENTS.md").read_bytes()
             overlay = (REPO / "instructions" / "gemini.extra.md").read_bytes()
             self.assertEqual((home / ".gemini" / "GEMINI.md").read_bytes(), contract + overlay)
-            # Every other agent gets the contract verbatim, so they cannot drift.
-            self.setup(home, "--only", "codex")
-            self.assertEqual((home / ".codex" / "AGENTS.md").read_bytes(), contract)
+            # Droid takes the contract verbatim, so the copies cannot drift.
+            # (Codex is the one agent that rewrites the prefix — see RegressionTest.)
+            self.setup(home, "--only", "droid")
+            self.assertEqual((home / ".factory" / "AGENTS.md").read_bytes(), contract)
 
     def test_no_skills_installs_instructions_only(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -119,6 +120,56 @@ class InstallTest(Base):
             result = self.setup(Path(raw), "--only", "emacs", expect_ok=False)
             self.assertEqual(result.returncode, 2)
             self.assertIn("unknown agent", result.stderr)
+
+
+class RegressionTest(Base):
+    """Two bugs found by running the installer against a real, already-set-up HOME."""
+
+    def test_codex_names_skills_with_dollar_others_with_slash(self) -> None:
+        """Codex's prompt says skills are named `$SkillName`; the rest use /name."""
+        with tempfile.TemporaryDirectory() as raw:
+            home = Path(raw)
+            self.setup(home, "--all")
+            codex = (home / ".codex" / "AGENTS.md").read_text()
+            self.assertIn("`$brainstorming`", codex)
+            self.assertNotIn("`/brainstorming`", codex)
+            for relative in (".claude/CLAUDE.md", ".factory/AGENTS.md", ".gemini/GEMINI.md"):
+                text = (home / relative).read_text()
+                self.assertIn("`/brainstorming`", text, relative)
+                self.assertNotIn("`$brainstorming`", text, relative)
+
+    def make_plugin_skill(self, home: Path) -> Path:
+        plugin = home / "plugin" / "skills" / "tdd"
+        plugin.mkdir(parents=True)
+        (plugin / "SKILL.md").write_text("---\nname: tdd\ndescription: from the plugin\n---\n")
+        canonical = home / ".agents" / "skills"
+        canonical.mkdir(parents=True)
+        (canonical / "tdd").symlink_to(plugin)
+        return canonical
+
+    def test_skill_symlinked_elsewhere_is_left_alone(self) -> None:
+        """A skill linked to a plugin is owned by that plugin; do not freeze a copy."""
+        with tempfile.TemporaryDirectory() as raw:
+            home = Path(raw)
+            canonical = self.make_plugin_skill(home)
+            result = self.setup(home, "--only", "claude")
+            self.assertTrue((canonical / "tdd").is_symlink(), "the plugin link was clobbered")
+            self.assertIn("from the plugin", (canonical / "tdd" / "SKILL.md").read_text())
+            self.assertIn("Left 1 skill", result.stdout)
+            # Claude still reaches it, through the canonical root.
+            link = home / ".claude" / "skills" / "tdd"
+            self.assertTrue(link.is_symlink())
+            self.assertIn("from the plugin", (link / "SKILL.md").read_text())
+            # And validate accepts a HOME that owns a skill this way.
+            self.script("validate", "--home", str(home))
+
+    def test_replace_links_overrides_deliberately(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            home = Path(raw)
+            canonical = self.make_plugin_skill(home)
+            self.setup(home, "--only", "codex", "--replace-links")
+            self.assertFalse((canonical / "tdd").is_symlink())
+            self.assertNotIn("from the plugin", (canonical / "tdd" / "SKILL.md").read_text())
 
 
 class SafetyTest(Base):

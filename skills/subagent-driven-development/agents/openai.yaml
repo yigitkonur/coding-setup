@@ -1,0 +1,5 @@
+interface:
+  display_name: "Subagent-Driven Development"
+  short_description: "Execute a plan through reviewed subagent tasks"
+policy:
+  allow_implicit_invocation: false

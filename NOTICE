@@ -1,0 +1,22 @@
+# Attribution
+
+The skills in `skills/` are a pinned snapshot. Most were not written here.
+Every upstream is MIT-licensed, and each skill's exact origin — author,
+repository, and upstream commit — is recorded in `manifests/skills.lock.json`
+under its `source` key.
+
+| Skills | Author | Upstream |
+|---:|---|---|
+| 33 | Yiğit Konur | https://github.com/yigitkonur/plugin-swiftui |
+| 28 | Matt Pocock | https://github.com/mattpocock/skills @ `8b78b531` |
+| 10 | Jesse Vincent (Obra) | https://github.com/obra/superpowers @ `b36e0829` |
+|  9 | Yiğit Konur | https://github.com/yigitkonur/skills-by-yigitkonur @ `8e14e679` |
+
+Some snapshots carry local edits on top of their upstream; the lock's
+`tree_sha256` pins exactly what ships here, and `classification` says how the
+entry was derived. Go to the upstream repositories for canonical versions,
+issues, and updates — and to thank the people who wrote them.
+
+Redistributed under the MIT License, which each upstream grants. This
+repository's own code (`install.sh`, `scripts/`, `tests/`) and the operating
+contract in `instructions/` are © 2026 Yiğit Konur, MIT.

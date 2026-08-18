@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+python3 "$repo_root/scripts/validate"
+python3 -m unittest -v "$repo_root/tests/test_install.py"

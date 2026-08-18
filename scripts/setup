@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Install the pinned contract and skills into a HOME, for the chosen agents only.
+
+Skills are installed once, at ~/.agents/skills. Every agent is a thin adapter over
+that one root, so `--only codex` genuinely never creates ~/.claude.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from libsetup import (
+    AGENTS,
+    BACKUP_ROOT,
+    CANONICAL_SKILLS,
+    MISSION_PROTOCOL,
+    STATE_PATH,
+    copy_entry,
+    detect,
+    entry_exists,
+    file_hash,
+    instruction_bytes,
+    load_json,
+    move_entry,
+    normalize_registry_path,
+    same_entry,
+    write_json,
+)
+
+REPO = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = REPO / "manifests" / "skills.lock.json"
+ORDER = ["codex", "claude", "droid", "gemini"]
+
+
+# --- terminal ----------------------------------------------------------------
+# `curl … | sh` leaves stdin bound to the pipe, so a plain input() reads the
+# script's own bytes and the menu dies silently. Always talk to /dev/tty.
+
+def open_tty():
+    try:
+        return open("/dev/tty", "r+")
+    except OSError:
+        return None
+
+
+def ask(tty, question: str, default: str) -> str:
+    tty.write(f"{question} ")
+    tty.flush()
+    answer = tty.readline().strip()
+    return answer or default
+
+
+def confirm(tty, question: str) -> bool:
+    return ask(tty, f"{question} [y/N]", "n").lower().startswith("y")
+
+
+# --- selection ---------------------------------------------------------------
+
+def choose_agents(home: Path, tty) -> list[str]:
+    present = [name for name in ORDER if detect(home, name)]
+    tty.write("\ncoding-setup\n")
+    tty.write(f"  detected: {', '.join(present) if present else 'none'}\n\n")
+    tty.write("  1) install for all detected        [default]\n")
+    tty.write("  2) choose individually\n")
+    tty.write("  3) everything, including agents not installed yet\n\n")
+    choice = ask(tty, ">", "1")
+
+    if choice == "3":
+        return list(ORDER)
+    if choice == "2":
+        picked = [name for name in ORDER if confirm(tty, f"  install for {AGENTS[name]['label']}?")]
+        return picked
+    return present
+
+
+def offer_clis(home: Path, agents: list[str], tty, assume_yes: bool) -> None:
+    missing = [name for name in agents if not detect(home, name)]
+    if not missing:
+        return
+    script = REPO / "scripts" / "clis.sh"
+    for name in missing:
+        command = subprocess.run(
+            ["sh", str(script), "command", name], capture_output=True, text=True
+        ).stdout.strip()
+        if not command:
+            continue
+        label = AGENTS[name]["label"]
+        if tty:
+            tty.write(f"\n  {label} is not installed. Installing it runs:\n    {command}\n")
+            if not (assume_yes or confirm(tty, f"  run it?")):
+                continue
+        elif not assume_yes:
+            continue
+        print(f"installing {label}: {command}")
+        subprocess.run(["sh", str(script), "install", name], check=False)
+
+
+# --- installer ---------------------------------------------------------------
+
+class Installer:
+    def __init__(self, home, agents, dry_run, prune_managed, with_skills):
+        self.home = home
+        self.agents = agents
+        self.dry_run = dry_run
+        self.prune_managed = prune_managed
+        self.with_skills = with_skills
+        self.manifest = json.loads(MANIFEST_PATH.read_text())
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        self.backup_root = home / BACKUP_ROOT / "backups" / f"{stamp}-{os.getpid()}"
+        self.backup_home = self.backup_root / "home"
+        self.actions: list[dict[str, str]] = []
+        self.changed = 0
+
+    def announce(self, verb: str, destination: Path) -> None:
+        print(f"{'DRY-RUN ' if self.dry_run else ''}{verb}: {destination}")
+
+    def relative(self, destination: Path) -> str:
+        try:
+            return destination.relative_to(self.home).as_posix()
+        except ValueError as exc:
+            raise RuntimeError(f"refusing path outside HOME: {destination}") from exc
+
+    def record(self, action: str, destination: Path) -> None:
+        self.actions.append({"action": action, "path": self.relative(destination)})
+        if not self.dry_run:
+            write_json(
+                self.backup_root / "backup.json",
+                {
+                    "schema": "coding-setup-backup/v1",
+                    "home": str(self.home),
+                    "repository": str(REPO),
+                    "actions": self.actions,
+                },
+                0o600,
+            )
+
+    def prepare_destination(self, destination: Path, verb: str) -> None:
+        existed = entry_exists(destination)
+        self.announce(verb, destination)
+        self.changed += 1
+        if self.dry_run:
+            return
+        self.record("replaced" if existed else "created", destination)
+        if existed:
+            move_entry(destination, self.backup_home / self.relative(destination))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+
+    def install_entry(self, source: Path, destination: Path, mode: int | None = None) -> None:
+        if entry_exists(destination) and same_entry(source, destination):
+            if mode is not None and not self.dry_run:
+                destination.chmod(mode)
+            return
+        self.prepare_destination(destination, "install")
+        if not self.dry_run:
+            copy_entry(source, destination)
+            if mode is not None:
+                destination.chmod(mode)
+
+    def install_bytes(self, destination: Path, payload: bytes, mode: int) -> None:
+        if destination.is_file() and destination.read_bytes() == payload:
+            if not self.dry_run:
+                destination.chmod(mode)
+            return
+        self.prepare_destination(destination, "write")
+        if not self.dry_run:
+            destination.write_bytes(payload)
+            destination.chmod(mode)
+
+    def install_link(self, destination: Path, target: Path) -> None:
+        if destination.is_symlink() and os.readlink(destination) == str(target):
+            return
+        self.prepare_destination(destination, "link")
+        if not self.dry_run:
+            destination.symlink_to(str(target))
+
+    def install_json(self, destination: Path, payload: object, mode: int = 0o600) -> None:
+        if destination.is_file():
+            try:
+                if json.loads(destination.read_text()) == payload:
+                    if not self.dry_run:
+                        destination.chmod(mode)
+                    return
+            except (json.JSONDecodeError, OSError):
+                pass
+        self.prepare_destination(destination, "write")
+        if not self.dry_run:
+            write_json(destination, payload, mode)
+
+    def retire(self, destination: Path) -> None:
+        if not entry_exists(destination):
+            return
+        self.announce("retire managed entry", destination)
+        self.changed += 1
+        if self.dry_run:
+            return
+        self.record("removed", destination)
+        move_entry(destination, self.backup_home / self.relative(destination))
+
+    # --- adapters ---
+    def apply_symlinks(self, agent: str, names: list[str], canonical: Path) -> None:
+        mirror = self.home / AGENTS[agent]["mirror"]
+        for name in names:
+            target = mirror / name
+            if entry_exists(target) and not target.is_symlink():
+                raise RuntimeError(f"name collision with a real directory: {target}")
+            self.install_link(target, canonical / name)
+
+    def apply_registry(self, agent: str, canonical: Path) -> None:
+        path = self.home / AGENTS[agent]["registry"]
+        try:
+            registry = load_json(path, {"entries": []})
+            if not isinstance(registry, dict):
+                registry = {"entries": []}
+        except (json.JSONDecodeError, OSError):
+            registry = {"entries": []}
+        raw = registry.get("entries", [])
+        entries = raw if isinstance(raw, list) else []
+        # Drop any prior entry for this root, keep everyone else's.
+        kept = [
+            entry
+            for entry in entries
+            if not (
+                isinstance(entry, dict)
+                and isinstance(entry.get("path"), str)
+                and normalize_registry_path(entry["path"], self.home) == canonical.resolve(strict=False)
+            )
+        ]
+        kept.append({"path": str(canonical)})
+        registry["entries"] = kept
+        self.install_json(path, registry, 0o644)
+
+    def run(self) -> int:
+        subprocess.run([sys.executable, str(REPO / "scripts" / "validate")], check=True)
+        if self.home.is_symlink():
+            raise RuntimeError(f"HOME may not be a symlink: {self.home}")
+        if not self.dry_run:
+            self.home.mkdir(parents=True, exist_ok=True)
+
+        canonical = self.home / CANONICAL_SKILLS
+        if canonical.is_symlink():
+            raise RuntimeError(f"canonical skill root must be a directory: {canonical}")
+        if not self.dry_run:
+            canonical.mkdir(parents=True, exist_ok=True)
+
+        state_path = self.home / STATE_PATH
+        try:
+            previous = load_json(state_path, {})
+        except (json.JSONDecodeError, OSError):
+            previous = {}
+        previous = previous if isinstance(previous, dict) else {}
+        old_names = set(previous.get("managed_skills", []))
+        old_agents = set(previous.get("agents", []))
+
+        names = sorted(self.manifest["skills"]) if self.with_skills else []
+
+        if self.prune_managed:
+            for name in sorted(old_names - set(names)):
+                self.retire(canonical / name)
+                for agent in old_agents | set(self.agents):
+                    mirror = AGENTS.get(agent, {}).get("mirror")
+                    if mirror:
+                        self.retire(self.home / mirror / name)
+
+        for name in names:
+            self.install_entry(REPO / "skills" / name, canonical / name)
+
+        self.install_entry(
+            REPO / "instructions" / MISSION_PROTOCOL, self.home / MISSION_PROTOCOL, 0o644
+        )
+
+        for agent in self.agents:
+            spec = AGENTS[agent]
+            self.install_bytes(
+                self.home / spec["instructions"], instruction_bytes(REPO, agent), 0o600
+            )
+            if spec["discovery"] == "symlinks" and names:
+                self.apply_symlinks(agent, names, canonical)
+            elif spec["discovery"] == "registry":
+                self.apply_registry(agent, canonical)
+
+        self.install_json(
+            state_path,
+            {
+                "schema": "coding-setup-state/v1",
+                "repository": str(REPO),
+                "manifest_sha256": file_hash(MANIFEST_PATH),
+                "agents": sorted(self.agents),
+                "managed_skills": names,
+            },
+            0o600,
+        )
+
+        if self.dry_run:
+            print(f"DRY-RUN complete: {self.changed} change(s) planned")
+            return 0
+        subprocess.run(
+            [sys.executable, str(REPO / "scripts" / "validate"), "--home", str(self.home)],
+            check=True,
+        )
+        if self.actions:
+            print(f"\nInstalled {len(names)} skills for: {', '.join(sorted(self.agents))}")
+            print(f"Backup: {self.backup_root}")
+        else:
+            print("Already current; no changes required")
+        print("Start a fresh agent session — running clients cache skill discovery.")
+        return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="coding-setup")
+    parser.add_argument("--home", type=Path, default=Path.home())
+    parser.add_argument("--only", help="comma-separated: " + ",".join(ORDER))
+    parser.add_argument("--all", action="store_true", help="every agent, installed or not")
+    parser.add_argument("--no-skills", action="store_true", help="instructions only")
+    parser.add_argument("--with-clis", action="store_true", help="also install missing agent CLIs")
+    parser.add_argument("--yes", "-y", action="store_true", help="assume yes; never prompt")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--prune-managed", action="store_true",
+                        help="retire skills a previous install managed but the manifest dropped")
+    args = parser.parse_args()
+
+    home = args.home.expanduser().resolve()
+    tty = None if args.yes else open_tty()
+
+    if args.only:
+        agents = [name.strip() for name in args.only.split(",") if name.strip()]
+        unknown = [name for name in agents if name not in AGENTS]
+        if unknown:
+            print(f"unknown agent(s): {', '.join(unknown)}; known: {', '.join(ORDER)}", file=sys.stderr)
+            return 2
+    elif args.all:
+        agents = list(ORDER)
+    elif tty:
+        agents = choose_agents(home, tty)
+    else:
+        agents = [name for name in ORDER if detect(home, name)]
+
+    if not agents:
+        print("no agents selected; nothing to do. Use --all or --only <agent>.", file=sys.stderr)
+        return 2
+
+    if args.with_clis and not args.dry_run:
+        offer_clis(home, agents, tty, args.yes)
+
+    try:
+        return Installer(
+            home, agents, args.dry_run, args.prune_managed, not args.no_skills
+        ).run()
+    except (RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"install failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

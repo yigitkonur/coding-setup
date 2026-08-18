@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Regenerate the pinned lock: a sha256 per skill tree, plus provenance.
+
+Provenance is preserved, not invented. Precedence: an existing manifest entry
+wins (so hand-corrections stick), then the seed lock, then the two known
+first-party sets, then an honest "host snapshot".
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from libsetup import AGENTS, file_hash, instruction_hash, tree_entries, tree_hash, write_json
+
+REPO = Path(__file__).resolve().parents[1]
+DEFAULT_SEED = Path.home() / ".agents" / ".skill-lock.json"
+
+SWIFTUI = {"build-macos-swiftui", "macos-app-patterns", "swiftui-examples", "swiftui-modernize"}
+FIRST_PARTY = {
+    "swiftui": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": None,
+        "upstream_path": None,
+    },
+    "skills": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": None,
+        "upstream_path": None,
+    },
+}
+
+
+def source_for(name: str, prior: dict, seed: dict) -> tuple[dict, str]:
+    if prior.get("source", {}).get("repository"):
+        return prior["source"], prior.get("classification", "snapshot")
+    entry = seed.get(name, {}).get("source")
+    if entry and entry.get("repository"):
+        return (
+            {k: entry.get(k) for k in ("author", "repository", "commit", "upstream_path")},
+            "upstream-snapshot",
+        )
+    if name.startswith("audit-swiftui") or name.startswith("audit-macos") or name in SWIFTUI:
+        return FIRST_PARTY["swiftui"], "first-party-snapshot"
+    if name == "ci-cd-optimize":
+        return FIRST_PARTY["skills"], "first-party-snapshot"
+    return (
+        {"author": "host snapshot", "repository": None, "commit": None, "upstream_path": None},
+        "host-extension-snapshot",
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed-lock", type=Path, default=DEFAULT_SEED)
+    args = parser.parse_args()
+
+    lock_path = REPO / "manifests" / "skills.lock.json"
+    previous = json.loads(lock_path.read_text()).get("skills", {}) if lock_path.exists() else {}
+    seed = {}
+    if args.seed_lock and args.seed_lock.exists():
+        seed = json.loads(args.seed_lock.read_text()).get("skills", {})
+
+    skills = {}
+    for directory in sorted((REPO / "skills").iterdir()):
+        if not directory.is_dir() or not (directory / "SKILL.md").is_file():
+            continue
+        name = directory.name
+        source, classification = source_for(name, previous.get(name, {}), seed)
+        skills[name] = {
+            "path": f"skills/{name}",
+            "tree_sha256": tree_hash(directory),
+            "file_count": sum(1 for _ in tree_entries(directory)),
+            "classification": classification,
+            "source": source,
+        }
+
+    sources = {}
+    for key, relative in {
+        "agents": "instructions/AGENTS.md",
+        "gemini_extra": "instructions/gemini.extra.md",
+        "mission_protocol": "instructions/MISSION_PROTOCOL.md",
+    }.items():
+        path = REPO / relative
+        if path.is_file():
+            sources[key] = {"path": relative, "sha256": file_hash(path)}
+
+    payload = {
+        "schema": "coding-setup-lock/v1",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "skill_count": len(skills),
+        "skills": skills,
+        "instructions": {
+            "sources": sources,
+            # What each agent's file must hash to once installed: contract + overlay.
+            "installed": {agent: instruction_hash(REPO, agent) for agent in sorted(AGENTS)},
+        },
+    }
+    write_json(lock_path, payload)
+
+    authors = {}
+    for item in skills.values():
+        authors[item["source"]["author"]] = authors.get(item["source"]["author"], 0) + 1
+    print(f"wrote {lock_path} ({len(skills)} skills)")
+    for author, count in sorted(authors.items(), key=lambda kv: -kv[1]):
+        print(f"  {count:3d}  {author}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

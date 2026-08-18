@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./tests/run
+      - name: one-liner bootstrap works against a throwaway HOME
+        run: |
+          set -eu
+          home=$(mktemp -d)
+          sh ./install.sh --home "$home" --yes --all
+          test -d "$home/.agents/skills"
+          test "$(ls "$home/.agents/skills" | wc -l)" -eq 80
+          python3 ./scripts/validate --home "$home"

@@ -1,0 +1,2 @@
+# Skills are pinned vendor snapshots; preserve intentional Markdown hard breaks.
+skills/** whitespace=-trailing-space,-blank-at-eof

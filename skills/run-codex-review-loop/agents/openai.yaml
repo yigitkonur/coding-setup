@@ -1,0 +1,5 @@
+interface:
+  display_name: "Codex Review Loop"
+  short_description: "Run repeatable multi-lens Codex reviews"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Run Repo Cleanup"
+  short_description: "Audit and finish a repository cleanup"
+policy:
+  allow_implicit_invocation: false

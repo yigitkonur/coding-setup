@@ -1,0 +1,5 @@
+interface:
+  display_name: "Project Manager"
+  short_description: "Supervise persistent Herdr coding agents"
+policy:
+  allow_implicit_invocation: false

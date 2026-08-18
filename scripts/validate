@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Validate the repository snapshot and, optionally, an installed HOME."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from libsetup import (
+    AGENTS,
+    CANONICAL_SKILLS,
+    MISSION_PROTOCOL,
+    STATE_PATH,
+    file_hash,
+    instruction_hash,
+    normalize_registry_path,
+    tree_hash,
+)
+
+
+REPO = Path(__file__).resolve().parents[1]
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+NAME_RE = re.compile(r"^name:\s*['\"]?([^'\"\n]+)", re.MULTILINE)
+DESCRIPTION_RE = re.compile(r"^description:\s*(.+)$", re.MULTILINE)
+
+
+def error(errors: list[str], message: str) -> None:
+    errors.append(message)
+
+
+def validate_frontmatter(path: Path, expected_name: str, errors: list[str]) -> None:
+    text = path.read_text(errors="replace")
+    if not text.startswith("---\n") or "\n---\n" not in text[4:]:
+        return error(errors, f"{path}: missing YAML frontmatter delimiters")
+    frontmatter = text.split("\n---\n", 1)[0][4:]
+    name = NAME_RE.search(frontmatter)
+    description = DESCRIPTION_RE.search(frontmatter)
+    if not name:
+        error(errors, f"{path}: missing frontmatter name")
+    elif name.group(1).strip() != expected_name:
+        error(errors, f"{path}: name {name.group(1).strip()!r} != directory {expected_name!r}")
+    if not description or not description.group(1).strip():
+        error(errors, f"{path}: missing frontmatter description")
+
+
+def validate_relative_links(root: Path, errors: list[str]) -> None:
+    for path in sorted(root.rglob("*.md")):
+        text = path.read_text(errors="replace")
+        visible = re.sub(
+            r"```.*?```",
+            lambda match: re.sub(r"[^\n]", " ", match.group(0)),
+            text,
+            flags=re.DOTALL,
+        )
+        visible = re.sub(r"`[^`\n]*`", lambda match: " " * len(match.group(0)), visible)
+        for match in LINK_RE.finditer(visible):
+            raw = match.group(1).strip().strip("<>")
+            if not raw.startswith(("./", "../")):
+                continue
+            target_text = raw.split("#", 1)[0].split("?", 1)[0]
+            target = (path.parent / target_text).resolve(strict=False)
+            if not target.exists():
+                line = text.count("\n", 0, match.start()) + 1
+                error(errors, f"{path}:{line}: missing relative target {raw}")
+
+
+def validate_helpers(root: Path, errors: list[str]) -> None:
+    bash = shutil.which("bash")
+    node = shutil.which("node")
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.suffix == ".py":
+            try:
+                ast.parse(path.read_text(), filename=str(path))
+            except SyntaxError as exc:
+                error(errors, f"{path}: Python syntax error: {exc}")
+        elif path.suffix in {".sh", ".bash"} and bash:
+            result = subprocess.run([bash, "-n", str(path)], capture_output=True, text=True)
+            if result.returncode:
+                error(errors, f"{path}: bash -n failed: {result.stderr.strip()}")
+        elif path.suffix in {".js", ".mjs", ".cjs"} and node:
+            result = subprocess.run([node, "--check", str(path)], capture_output=True, text=True)
+            if result.returncode:
+                error(errors, f"{path}: node --check failed: {result.stderr.strip()}")
+
+
+def validate_repo(errors: list[str]) -> dict:
+    manifest_path = REPO / "manifests" / "skills.lock.json"
+    try:
+        manifest = json.loads(manifest_path.read_text())
+    except Exception as exc:
+        error(errors, f"{manifest_path}: invalid JSON: {exc}")
+        return {"skills": {}, "instructions": {}}
+
+    expected = set(manifest.get("skills", {}))
+    actual = {
+        path.name
+        for path in (REPO / "skills").iterdir()
+        if path.is_dir() and (path / "SKILL.md").is_file()
+    }
+    if expected != actual:
+        error(errors, f"skill manifest mismatch: missing={sorted(expected-actual)} extra={sorted(actual-expected)}")
+    if manifest.get("skill_count") != len(expected):
+        error(errors, f"skill_count is {manifest.get('skill_count')}, expected {len(expected)}")
+
+    nested = [
+        path
+        for path in (REPO / "skills").glob("*/*/SKILL.md")
+        if path.parent.parent != REPO / "skills"
+    ]
+    if nested:
+        error(errors, "nested discoverable SKILL.md files: " + ", ".join(map(str, nested)))
+
+    for name, item in sorted(manifest.get("skills", {}).items()):
+        directory = REPO / item["path"]
+        skill = directory / "SKILL.md"
+        if not skill.is_file():
+            error(errors, f"{directory}: missing SKILL.md")
+            continue
+        validate_frontmatter(skill, name, errors)
+        actual_hash = tree_hash(directory)
+        if actual_hash != item.get("tree_sha256"):
+            error(errors, f"{directory}: tree hash {actual_hash} != manifest {item.get('tree_sha256')}")
+
+    instructions = manifest.get("instructions", {})
+    for name, item in instructions.get("sources", {}).items():
+        path = REPO / item["path"]
+        if not path.is_file():
+            error(errors, f"instruction source {name}: missing {path}")
+        elif file_hash(path) != item.get("sha256"):
+            error(errors, f"instruction source {name}: hash mismatch")
+    for agent in sorted(AGENTS):
+        expected = instructions.get("installed", {}).get(agent)
+        actual = instruction_hash(REPO, agent)
+        if expected != actual:
+            error(errors, f"instruction for {agent}: manifest {expected} != composed {actual}")
+
+    forbidden = [
+        path
+        for path in REPO.rglob("*")
+        if path.is_file()
+        and (path.name == ".env" or (path.name.startswith(".env.") and path.name != ".env.example"))
+    ]
+    if forbidden:
+        error(errors, "real environment files are forbidden: " + ", ".join(map(str, forbidden)))
+
+    validate_relative_links(REPO / "skills", errors)
+    validate_helpers(REPO / "skills", errors)
+    validate_helpers(REPO / "scripts", errors)
+
+    bootstrap = REPO / "install.sh"
+    if not bootstrap.is_file():
+        error(errors, f"missing bootstrap: {bootstrap}")
+    else:
+        for shell in ("sh", "bash"):
+            binary = shutil.which(shell)
+            if not binary:
+                continue
+            result = subprocess.run([binary, "-n", str(bootstrap)], capture_output=True, text=True)
+            if result.returncode:
+                error(errors, f"{bootstrap}: {shell} -n failed: {result.stderr.strip()}")
+    return manifest
+
+
+def validate_install(home: Path, manifest: dict, errors: list[str]) -> None:
+    """Validate an installed HOME against the agents it was actually installed for.
+
+    Non-selected agents are not inspected: a HOME may legitimately carry files
+    this tool did not write. Isolation (that `--only codex` creates no ~/.claude)
+    is proven in tests/ against a fresh HOME, where absence is unambiguous.
+    """
+    try:
+        state = json.loads((home / STATE_PATH).read_text())
+    except Exception as exc:
+        return error(errors, f"missing or invalid install state: {home / STATE_PATH}: {exc}")
+
+    agents = [name for name in state.get("agents", []) if name in AGENTS]
+    if not agents:
+        return error(errors, f"install state records no known agents: {state.get('agents')}")
+    names = list(state.get("managed_skills", []))
+    canonical = home / CANONICAL_SKILLS
+
+    for name in names:
+        item = manifest.get("skills", {}).get(name)
+        if item is None:
+            error(errors, f"installed skill is not in the manifest: {name}")
+            continue
+        installed = canonical / name
+        if not installed.is_dir():
+            error(errors, f"installed skill missing: {installed}")
+        elif tree_hash(installed) != item.get("tree_sha256"):
+            error(errors, f"installed skill drift: {installed}")
+
+    mission = home / MISSION_PROTOCOL
+    expected = manifest.get("instructions", {}).get("sources", {}).get("mission_protocol", {})
+    if not mission.is_file():
+        error(errors, f"installed instruction missing: {mission}")
+    elif file_hash(mission) != expected.get("sha256"):
+        error(errors, f"installed instruction drift: {mission}")
+
+    for agent in agents:
+        spec = AGENTS[agent]
+        destination = home / spec["instructions"]
+        expected_hash = manifest.get("instructions", {}).get("installed", {}).get(agent)
+        if not destination.is_file():
+            error(errors, f"installed instruction missing: {destination}")
+        elif file_hash(destination) != expected_hash:
+            error(errors, f"installed instruction drift: {destination}")
+
+        if spec["discovery"] == "symlinks":
+            for name in names:
+                link = home / spec["mirror"] / name
+                target = str(canonical / name)
+                if not link.is_symlink():
+                    error(errors, f"{agent} link missing: {link}")
+                elif os.readlink(link) != target:
+                    error(errors, f"{agent} link target {os.readlink(link)!r} != {target!r}")
+                elif not (link / "SKILL.md").is_file():
+                    error(errors, f"{agent} link does not resolve: {link}")
+        elif spec["discovery"] == "registry":
+            registry = home / spec["registry"]
+            try:
+                payload = json.loads(registry.read_text())
+                paths = [
+                    normalize_registry_path(entry["path"], home)
+                    for entry in payload.get("entries", [])
+                    if isinstance(entry, dict) and isinstance(entry.get("path"), str)
+                ]
+                if canonical.resolve(strict=False) not in paths:
+                    error(errors, f"{agent} registry does not contain {canonical}")
+            except Exception as exc:
+                error(errors, f"{agent} registry invalid: {registry}: {exc}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--home", type=Path, help="also validate an installed HOME")
+    args = parser.parse_args()
+    errors: list[str] = []
+    manifest = validate_repo(errors)
+    if args.home:
+        validate_install(args.home.expanduser().resolve(), manifest, errors)
+    if errors:
+        print("validation failed:", file=sys.stderr)
+        for message in errors:
+            print(f"- {message}", file=sys.stderr)
+        return 1
+    suffix = f" and installation at {args.home}" if args.home else ""
+    print(f"PASS: {manifest.get('skill_count', 0)} skills, instructions, links, helpers{suffix}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

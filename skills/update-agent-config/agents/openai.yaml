@@ -1,0 +1,5 @@
+interface:
+  display_name: "Update Agent Config"
+  short_description: "Audit and refresh existing agent guidance"
+policy:
+  allow_implicit_invocation: false

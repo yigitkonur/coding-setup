@@ -1,0 +1,501 @@
+---
+name: subagent-driven-development
+description: Use only when the user explicitly asks to execute an implementation plan
+  through fresh subagents, per-task review, and a final branch review.
+metadata:
+  disable-model-invocation: 'true'
+---
+
+# Subagent-Driven Development
+
+Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+
+**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
+
+**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+
+**Narration:** between tool calls, narrate at most one short line — the
+ledger and the tool results carry the record.
+
+**Continuous execution:** Once the user authorizes this workflow and its local-commit
+checkpointing, do not pause between ordinary tasks. Stop at the authority boundaries
+below or when all tasks complete.
+
+**Rule on reversible implementation details, not product authority.** Decide
+only low-risk details that stay inside the approved requirements and can be
+undone locally without changing behavior promised by the spec. Record each
+decision in the ledger as
+`Ruling: <what you decided> — <why> — <what it costs if wrong>`.
+
+Escalate ambiguity about requirements, acceptance criteria, product behavior,
+scope, architecture, security posture, or externally visible interfaces to the
+user. Mark the affected task blocked until the user resolves it; autonomous
+execution is not authority to invent those decisions.
+
+Stop for an irreversible or destructive operation, a security-sensitive action,
+any side effect not already authorized (including commits, merges, pushes,
+publication, issue/PR updates, or deletion), or a plan so broken that every path
+forward is a guess. Ask before crossing that boundary.
+
+## When to Use
+
+```dot
+digraph when_to_use {
+    "Have implementation plan?" [shape=diamond];
+    "Tasks mostly independent?" [shape=diamond];
+    "subagent-driven-development" [shape=box];
+    "implement" [shape=box];
+
+    "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
+    "Have implementation plan?" -> "implement" [label="no"];
+    "Tasks mostly independent?" -> "subagent-driven-development" [label="yes"];
+    "Tasks mostly independent?" -> "implement" [label="no - tightly coupled"];
+}
+```
+
+Use `implement` when subagents are unavailable, tasks are tightly coupled, or the
+user wants interactive execution rather than this autonomous reviewed loop.
+
+## The Process
+
+1. Verify isolation, read the plan/spec, create the run ledger, and preflight
+   contradictions.
+2. Dispatch one fresh implementer for the next incomplete task.
+3. Review the complete task range for spec compliance and code quality.
+4. Resolve reversible details locally; escalate authority-bearing ambiguity.
+5. Repair and re-review within the five-round breaker.
+6. Block on validated load-bearing findings; ledger only non-load-bearing
+   residuals.
+7. Run fresh controller-side verification, then mark the task complete.
+8. After all tasks, run final review and fresh branch verification.
+9. Hand the verified branch to `finishing-a-development-branch`; preserve the
+   ledger unless the user authorizes cleanup.
+
+## Setup
+
+Ensure the work happens in an isolated workspace: use
+`using-git-worktrees` to create one or verify the existing one.
+Never start implementation on a main/master branch without your human
+partner's explicit consent.
+
+This workflow uses local commits as task checkpoints so reviewers can compare
+stable ranges and recovery survives compaction. Confirm that local-commit
+authority is included before Task 1. If it is not, route to `implement`; do not
+silently create commits or weaken the review protocol.
+
+Conversation memory does not survive compaction. In real sessions,
+controllers that lost their place have re-dispatched entire completed task
+sequences — the single most expensive failure observed. Track progress in
+a ledger file, not only in todos.
+
+- Each controller run owns a workspace. Generate one filesystem-safe run ID,
+  record it in the controller's todo state, and pass it as `SDD_RUN_ID` to
+  every helper invocation. Start with
+  `SDD_RUN_ID=<run-id> scripts/sdd-workspace PLAN_FILE`. The helper resolves
+  the plan's canonical path, hashes it to prevent same-basename collisions,
+  and prints a git-ignored directory under
+  `<repo-root>/.superpowers/sdd/<plan-slug>-<path-hash>/<run-id>/`. Never reuse
+  a run ID for concurrent controllers.
+- Check for this plan's ledger at `<workspace>/progress.md`. If its first
+  line names your plan file, tasks with a `Task <N>: complete` line are DONE
+  — do not re-dispatch them; resume at the first task without one. A task
+  whose last line is a fix round is mid-loop: resume the loop at the next
+  round. A ledger whose first line names a different plan file — or a stray
+  ledger at the old flat path `.superpowers/sdd/progress.md` — is another
+  plan's progress: leave it in place and start your own, fresh.
+- Create the ledger with its identity as the first line:
+  `# SDD ledger — plan: <canonical plan path>; run: <run-id>`.
+- The ledger is your recovery map: the commits it names exist in git even
+  when your context no longer remembers creating them. After compaction,
+  trust the ledger and `git log` over your own recollection.
+- `git clean -fdx` will destroy the workspace (it's git-ignored scratch); if
+  that happens, recover from `git log`.
+
+Read the plan once, note its context and Global Constraints, and create a
+todo per task. If the plan names a Spec, read that too: the spec is the
+authority the plan argues from, and conflicts inside the plan resolve
+against it. A plan with no reachable spec gets a ledger note saying so.
+Without a binding source, escalate any ambiguity that could change promised
+behavior; only reversible implementation-detail rulings remain available.
+
+Before dispatching Task 1, scan the plan once for conflicts, writing down
+what you checked as you check it:
+
+- tasks that contradict each other or the plan's Global Constraints
+- anything the plan explicitly mandates that the review rubric treats as a
+  defect (a test that asserts nothing, verbatim duplication of a logic block)
+
+The scan's output is a table, not a verdict. One row for every pair of tasks
+that share a file or an interface: the two tasks, what one produces against
+what the other consumes, and what you found. One row for every task: whether
+its own text agrees with itself — the tests it specifies against the code it
+specifies, the files it creates against the files it later touches. "The scan
+is clean" without those rows is not a scan you ran.
+
+Write the table to the ledger. Resolve reversible implementation-detail
+conflicts against the spec and record each ruling beside its row. Escalate any
+requirements, product, scope, architecture, security, or public-interface
+ambiguity to the user before Task 1. If the scan is clean, proceed without
+comment. The review loop remains the net for conflicts that only emerge from
+implementation.
+
+## Model Selection
+
+Use the least powerful model that can handle each role to conserve cost and increase speed.
+
+**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+
+**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+
+**Architecture and design tasks**: use the most capable available model.
+The final whole-branch review is one of these — dispatch it on the most
+capable available model, not the session default.
+
+**Review tasks**: choose the model with the same judgment, scaled to the
+diff's size, complexity, and risk. A small mechanical diff does not need the
+most capable model; a subtle concurrency change does. Scoped re-reviews of
+small fix diffs take a cheap-to-mid tier.
+
+**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
+the implementer that got stuck.
+
+Specify a model when the platform exposes model selection. Otherwise use the
+platform default and record that the requested tier could not be selected.
+
+**Turn count beats token price.** Wall-clock and context cost scale with how
+many turns a subagent takes, and the cheapest models routinely take 2-3× the
+turns on multi-step work — costing more overall. Use a mid-tier model as the
+floor for reviewers and for implementers working from prose descriptions.
+When the task's plan text contains the complete code to write, the
+implementation is transcription plus testing: use the cheapest tier for
+that implementer. Single-file mechanical fixes also take the cheapest tier.
+
+**Task complexity signals (implementation tasks):**
+- Touches 1-2 files with a complete spec → cheap model
+- Touches multiple files with integration concerns → standard model
+- Requires design judgment or broad codebase understanding → most capable model
+
+## The Task Loop
+
+**Batch small same-shape work.** When the plan lists several tasks that are
+each a small, independent edit of the same kind — the same one-line fix,
+constant change, or field addition repeated across files — do not dispatch
+one subagent per task. Compose ONE dispatch brief listing every file and
+its change, send the whole batch to a single subagent, and review its diff
+as one unit. Reserve one-dispatch-per-task for work that needs its own
+judgment, its own tests, or its own review surface.
+
+Everything you paste into a dispatch prompt — and everything a subagent
+prints back — stays resident in your context for the rest of the session
+and is re-read on every later turn. Hand artifacts over as files.
+
+**Waiting on dispatched subagents:** while local coordination work remains,
+keep working; child results arrive on their own. When genuinely idle, use the
+host's documented wait/update interval and maximum. If the host exposes no
+cadence, choose a bounded wait short enough to meet its user-update contract.
+Between waits, post one status line and reconcile live children, including any
+that finished without reporting.
+
+### 1. Dispatch the implementer
+
+Require `git status --porcelain --untracked-files=all` to be empty before each
+task. Reconcile any residue with the prior task or user-owned work; do not let a
+new task inherit an unreviewed dirty tree. Then record BASE
+(`git rev-parse HEAD`) before dispatching — the review package and fix-round
+diffs need it.
+
+- **Task brief:** before dispatching an implementer, run this skill's
+  `SDD_RUN_ID=<run-id> scripts/task-brief PLAN_FILE N` — it extracts the task's full text to a
+  uniquely named file and prints the path. Compose the dispatch so the
+  brief stays the single source of
+  requirements. Your dispatch should contain: (1) one line on where this
+  task fits in the project; (2) the brief path, introduced as "read this
+  first — it is your requirements, with the exact values to use verbatim";
+  (3) interfaces and decisions from earlier tasks that the brief cannot
+  know; (4) reversible-detail rulings and user-provided resolutions for any
+  authority-boundary ambiguity in the brief;
+  (5) the report-file path and report contract. Exact values (numbers,
+  magic strings, signatures, test cases) appear only in the brief. Never
+  make a subagent read the whole plan file.
+- **TDD default:** behavior-changing feature and bug-fix tasks use TDD at a
+  stable public seam, with observed RED evidence before production code and
+  GREEN evidence afterward. Skip this only when the user approved a documented
+  exception; include that exception in the brief and ledger.
+- **Report file:** name the implementer's report file after the brief
+  (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in
+  the dispatch prompt. The implementer writes the full report there and
+  returns only status, commits, a one-line test summary, and concerns.
+- A dispatch prompt describes one task, not the session's history. Do not
+  paste accumulated prior-task summaries ("state after Tasks 1-3") into
+  later dispatches — a real session's dispatch hit 42k chars of which 99%
+  was pasted history. A fresh subagent needs its task, the interfaces it
+  touches, and the global constraints. Nothing else.
+- The dispatch carries the no-subagents contract (it is in the
+  implementer template): the implementer never dispatches subagents —
+  not helpers, and never a reviewer. Review arrives from you, after the
+  report. In real sessions, every reviewer a worker spawned duplicated
+  the task review the controller dispatched anyway — a full extra
+  review seat per task.
+- If an earlier task parked a finding in the area this task touches, carry
+  a pointer to that ledger entry in the dispatch.
+- Record the implementer's agent identity from the dispatch result —
+  fix-loop rounds 1-3 resume this agent.
+- Never dispatch multiple implementation subagents in parallel (conflicts).
+
+Template: [implementer-prompt.md](implementer-prompt.md)
+
+### 2. Handle the report
+
+Implementer subagents report one of four statuses. Handle each appropriately:
+
+**DONE:** Require the worktree and index to be clean and confirm current HEAD
+is the implementer's reported checkpoint. Uncommitted edits are neither in
+`BASE..HEAD` nor attributable to a reviewed checkpoint, so a dirty result is
+not `DONE`. Once clean, generate the review package
+(`SDD_RUN_ID=<run-id> scripts/review-package PLAN_FILE BASE HEAD`, from this
+skill's directory — it prints the unique file path it wrote; BASE is the commit
+you recorded before dispatching the implementer — never `HEAD~1`, which
+silently drops all but the last commit of a multi-commit task), then dispatch
+the task reviewer with the printed path.
+
+**DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
+
+**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
+
+**BLOCKED:** The implementer cannot complete the task. Assess the blocker:
+1. If it's a context problem, provide more context and re-dispatch with the same model
+2. If the task requires more reasoning, re-dispatch with a more capable model
+3. If the task is too large, break it into smaller pieces
+4. If the plan itself is internally wrong but the correction is a reversible
+   implementation detail, rule on it, ledger it, and re-dispatch with the ruling
+5. If correction would change requirements, product behavior, scope,
+   architecture, security posture, or a public interface, ask the user and keep
+   the task blocked
+
+**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
+
+If the implementer asks questions — before starting or mid-task — answer
+context lookups and reversible implementation-detail questions clearly. Send
+requirements, product, scope, architecture, security, or public-interface
+questions to the user and keep the task blocked until answered.
+
+### 3. Review the task
+
+Per-task reviews are task-scoped gates. The broad review happens once, at the
+final whole-branch review. Never skip the task review, and never accept a
+report missing either verdict — spec compliance AND task quality are both
+required. Implementer self-review never replaces the task review; both are
+needed.
+
+- Hand the reviewer its diff as a file: run this skill's
+  `SDD_RUN_ID=<run-id> scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path
+  it prints (or, without bash: `git log --oneline`, `git diff --stat`,
+  and `git diff -U10` for the range, redirected to one uniquely named
+  file). The output never enters your own context, and the reviewer sees
+  the commit list, stat summary, and full diff with context in one Read
+  call. Use the BASE you recorded before dispatching the implementer —
+  never `HEAD~1`, which silently truncates multi-commit tasks. Never
+  dispatch a task reviewer without a diff file.
+- **Reviewer inputs:** the task reviewer gets three paths — the same brief
+  file, the report file, and the review package — plus the global
+  constraints that bind the task.
+- The global-constraints block you hand the reviewer is its attention
+  lens. Copy the binding requirements verbatim from the plan's Global
+  Constraints section or the spec: exact values, exact formats, and the
+  stated relationships between components ("same layout as X", "matches
+  Y"). The reviewer's template already carries the process rules (YAGNI,
+  test hygiene, review method) — the constraints block is for what THIS
+  project's spec demands.
+- Do not add open-ended directives like "check all uses" or "run race tests
+  if useful" without a concrete, task-specific reason
+- Do not ask a reviewer to re-run tests the implementer already ran on the
+  same code — the implementer's report carries the test evidence
+- Do not pre-judge findings for the reviewer — never instruct a reviewer to
+  ignore or not flag a specific issue. If you believe a finding would be a
+  false positive, let the reviewer raise it and adjudicate it in the review
+  loop. If the prompt you are writing contains "do not flag," "don't treat X
+  as a defect," "at most Minor," or "the plan chose" — stop: you are
+  pre-judging, usually to spare yourself a review loop.
+The task reviewer may report "⚠️ Cannot verify from diff" items — requirements
+that live in unchanged code or span tasks. These do not block the rest of the
+review, but you must resolve each one yourself before marking the task
+complete: you hold the plan and cross-task context the reviewer
+lacks. If you confirm an item is a real gap, treat it as a failed spec
+review — it enters the fix loop with the other findings.
+
+Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
+
+### 4. The fix loop
+
+The loop triggers when the review reports spec ❌, any Critical or Important
+finding, or a ⚠️ item you confirmed as a real gap.
+
+Before the loop starts, two routes leave it immediately:
+
+- Record Minor findings in the progress ledger as you go
+  (`Task <N>: minor (deferred): <one-liner>`), and point the final
+  whole-branch review at that list so it can triage which must be fixed
+  before merge. A roll-up nobody reads is a silent discard. Minor findings
+  never enter the loop.
+- A finding labeled plan-mandated — or any finding that conflicts with the
+  plan — requires classification. Rule only when the conflict is a reversible
+  implementation detail inside the approved spec, and ledger the ruling before
+  acting. Escalate conflicts involving requirements, product behavior, scope,
+  architecture, security, or public interfaces to the user. Do not dismiss a
+  finding because the plan mandates it or dispatch a contradictory fix without
+  resolving the authority boundary first.
+Everything else enters the loop. A fix round is one fix dispatch plus one
+scoped re-review. Five rounds maximum per task:
+
+**Rounds 1-3 — resume the original implementer.** Send it the open findings
+verbatim. Its context is intact: it knows the task, the code, and its own
+choices. If your harness cannot send another message to a live subagent,
+dispatch a fresh implementer carrying the brief path, the report-file path,
+and the findings — the report file is the persistent memory either way.
+
+**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
+Model Selection), with the brief path, the report-file path, the open
+findings, and this framing: "A prior implementer attempted this task
+[N] times; you own it now. Read the report file for what was tried." A loop
+that survives three resumes usually means the implementer cannot see its
+own problem — fresh eyes and a capability bump in one move.
+
+**Every round, either way:** the implementer fixes, re-runs the tests
+covering the amended code, appends its fix report to the same report file,
+and returns the short contract. Before re-dispatching the reviewer, confirm
+the fix report contains the covering tests, the command run, and the output;
+also require a clean index/worktree at the reported fix HEAD. Dispatch the
+re-review once all four are present. Name the
+covering test files in the fix message — a one-line fix does not need the
+whole suite.
+
+**The re-review is scoped.** Run
+`SDD_RUN_ID=<run-id> scripts/review-package PLAN_FILE FIX_BASE HEAD`
+where FIX_BASE is the head the previous review saw, and dispatch
+[re-review-prompt.md](re-review-prompt.md) with the findings list, the
+brief, the report file, and the printed diff path. The re-reviewer verdicts
+each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
+diff only. New Critical/Important breakage in the fix diff joins the open
+findings list. Out-of-scope observations do not extend this scoped loop, but
+classify them before task completion: a validated load-bearing
+Critical/Important observation blocks completion and follows the breaker
+authority rules; only non-load-bearing observations may remain deferred.
+
+**After each round,** append to the ledger:
+`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
+
+Never fix findings yourself in the controller session — your context stays
+clean for coordination, and controller fixes skip review.
+
+**The breaker.** When round 5's re-review still leaves findings open, stop
+dispatching. Adjudicate each open finding yourself — you hold the plan and
+the cross-task context the reviewer lacks:
+
+- **False positive or contestable point disproved by evidence:** close it with
+  that evidence and ledger the adjudication. A label alone is not evidence.
+- **Validated non-load-bearing finding:** park it only when it does not affect
+  promised behavior, a dependent task, a shared interface, security, data
+  integrity, or branch verification. Ledger that it is real and deferred.
+- **Validated load-bearing Critical or Important finding:** keep the task
+  blocked. Do not mark it complete, dispatch dependent tasks, or convert it
+  into a ruling. Report the retry history and evidence to the user. Resume only
+  after the user supplies a decision or authorizes a new repair attempt.
+- **Ambiguous requirement, product behavior, scope, architecture, security
+  posture, or public interface:** ask the user; it is outside controller ruling
+  authority even when a small code change could make the loop pass.
+
+Adjudicate only at the cap. Adjudicating earlier to end a loop is
+pre-judging with a different name. Every adjudication is a ledger entry —
+a silent discard is forbidden.
+
+### 5. Complete the task
+
+When the review comes back clean — or every open finding has been proven false
+or is validated non-load-bearing and parked at the cap — run the task's
+verification command yourself against a clean current HEAD. Use the command specified
+by the brief when present; otherwise select the narrowest command that proves
+the task's observable behavior. Read its exit status and output fresh rather
+than relying on the implementer or reviewer report. Record the command, HEAD,
+and result in the ledger. A missing command, failed command, or inconclusive
+result keeps the task blocked. Re-run
+`git status --porcelain --untracked-files=all` after verification; any
+non-ignored residue means the tested state was not exactly the reviewed HEAD
+and keeps the task blocked until reconciled and re-reviewed if necessary.
+
+Only after that controller-side verification passes, append the completion
+line to the ledger in the same message as your other bookkeeping:
+
+- `Task <N>: complete (commits <base7>..<head7>, review clean)`
+- `Task <N>: complete (commits <base7>..<head7>, <K> non-load-bearing parked)`
+  after a tripped breaker
+
+Then mark the todo complete and move on. Never move to the next task while
+the review has a validated load-bearing Critical/Important issue or fresh
+controller verification has not passed.
+
+## Final Review
+
+The final whole-branch review gets a package too: run
+`SDD_RUN_ID=<run-id> scripts/review-package PLAN_FILE MERGE_BASE HEAD`
+(MERGE_BASE = the commit the branch started from, e.g.
+`git merge-base main HEAD`) only after proving the worktree and index are
+clean. Include the printed path in the final review dispatch, so the reviewer
+reads one file instead of re-deriving the branch diff with git commands. Dispatch
+on the most capable available model (see Model Selection), using
+`requesting-code-review`'s
+[code-reviewer.md](../requesting-code-review/code-reviewer.md). Point it at
+the ledger's deferred-minor and parked lines so it can triage which must be
+fixed before merge.
+
+If the final whole-branch review returns findings, dispatch ONE fix subagent
+with the complete findings list — not one fixer per finding.
+Per-finding fixers each rebuild context and re-run suites; a real
+session's final-review fix wave cost more than all its tasks combined.
+Then run exactly one scoped re-review of the fix wave
+(`SDD_RUN_ID=<run-id> scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
+[re-review-prompt.md](re-review-prompt.md)).
+Adjudicate residuals with the task breaker rules. Validated load-bearing
+Critical or Important findings block branch completion; report them to the
+user instead of handing the branch to `finishing-a-development-branch`.
+There is no second fix wave without new user authorization.
+
+After review findings are cleared or valid non-load-bearing residuals are
+ledgered, run fresh controller-side branch verification at current HEAD. Use
+the plan's release verification commands and the repository's authoritative
+test/build/lint commands that cover the full changed behavior. Record exact
+commands, HEAD, exit statuses, and relevant output in the ledger. Do not infer
+success from commits, review approval, or an earlier agent report. Any failure
+or unproven required behavior blocks branch completion and is reported to the
+user. Re-run `git status --porcelain --untracked-files=all`; any non-ignored
+residue means verification did not prove the reviewed HEAD and blocks handoff.
+
+## Finish
+
+Before cleanup, collect every ledger line containing `Ruling:` —
+preflight rulings, parked findings, breaker adjudications, all of them — into
+your final message under "Rulings I made", in the order you made them, each
+with what it costs if wrong. The list is exhaustive: if the ledger holds a
+ruling, the list holds it. That list is the only place the decisions you
+took on your human partner's behalf reach them — they read it and rework
+whatever you got wrong. A ruling that dies with the workspace was a decision
+made in secret.
+
+Preserve the plan workspace until the user chooses branch integration and
+cleanup. Use `finishing-a-development-branch`; that skill owns the verified
+finish options and any separately authorized cleanup.
+
+## Common Rationalizations
+
+| Excuse | Reality |
+|--------|---------|
+| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
+| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
+| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
+| "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
+| "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
+| "We hit the cap, so I'll carry this structural issue forward" | A validated load-bearing Critical/Important finding blocks task completion. The cap stops churn; it does not lower the gate. |
+| "The agents already ran the tests" | Their reports are leads. The controller runs fresh task and branch verification before completion. |
+| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
+| "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
+| "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
+| "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |

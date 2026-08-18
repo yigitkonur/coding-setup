@@ -1,0 +1,5 @@
+interface:
+  display_name: "Audit Completion"
+  short_description: "Audit claimed completion with evidence"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,989 @@
+{
+  "schema": "coding-setup-lock/v1",
+  "generated_at": "2026-08-18T21:24:09.824771+00:00",
+  "skill_count": 80,
+  "skills": {
+    "ask-matt": {
+      "path": "skills/ask-matt",
+      "tree_sha256": "bec0e4591e89dde1dbb9c9d815440fa267acc047c403340dbd2f958008a125ec",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/ask-matt"
+      }
+    },
+    "audit-completion": {
+      "path": "skills/audit-completion",
+      "tree_sha256": "9d70868883b85b3a2e4f2867cb8b918a36510ffbeb0d099fc82ebdc1d485e91c",
+      "file_count": 14,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/audit-completion"
+      }
+    },
+    "audit-macos-swiftui-full": {
+      "path": "skills/audit-macos-swiftui-full",
+      "tree_sha256": "d6e3a0259da940959924afcde11312a2f4395ddd6f321bbfb724fe90d52a7e84",
+      "file_count": 1,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-accessibility": {
+      "path": "skills/audit-swiftui-accessibility",
+      "tree_sha256": "e1a2ccfa3b2caa649488a32595d905c911725cded621e2ff19a4657969312a6d",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-animation-motion": {
+      "path": "skills/audit-swiftui-animation-motion",
+      "tree_sha256": "41c0c6c0fef49109b688d7564010972f369cf40679d0b9c77e5b32d6c8d8f79a",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-api-currency": {
+      "path": "skills/audit-swiftui-api-currency",
+      "tree_sha256": "5a7ddd14c1add9904d68b00e02ba1eb9ccc66ca6451c5e9a876ed74e91098994",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-appearance-color": {
+      "path": "skills/audit-swiftui-appearance-color",
+      "tree_sha256": "6632385ce5f6de146bccd347ff40534f131a32698496231b450734fea2f940a0",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-appkit-interop": {
+      "path": "skills/audit-swiftui-appkit-interop",
+      "tree_sha256": "dc157d39a811fa023e5e98044ca76224ea6d6af7d048f92963c62f489a7e9c21",
+      "file_count": 13,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-appkit-overuse": {
+      "path": "skills/audit-swiftui-appkit-overuse",
+      "tree_sha256": "4367b21369d6552517128a3195ec80623b6c02cf6f2123da5d8b00b32e73c6fa",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-async-data": {
+      "path": "skills/audit-swiftui-async-data",
+      "tree_sha256": "807e9967e2fed8da8ed92d8b905caf9a35dd67b83d85ea72c8fd93e57662817e",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-availability-gating": {
+      "path": "skills/audit-swiftui-availability-gating",
+      "tree_sha256": "ec8902694a6bb9abf9b96ec7985d715a8b836f9ddbd90c439a2db166b07b8f63",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-charts": {
+      "path": "skills/audit-swiftui-charts",
+      "tree_sha256": "4d91724a62c2c6ba7a11d9eb63b4cf1db9f4c91b35e41b7b44c5a313adc47b61",
+      "file_count": 12,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-concurrency-safety": {
+      "path": "skills/audit-swiftui-concurrency-safety",
+      "tree_sha256": "ae9e00b4eb400639874fbd353e138bc67194a262f19bca717c2bb9d59048f465",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-controls-forms": {
+      "path": "skills/audit-swiftui-controls-forms",
+      "tree_sha256": "5b9dd213c872fba41f0ccb3aa41838bf2e7b2cfe9a41959152ae5aece89e2975",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-document-model": {
+      "path": "skills/audit-swiftui-document-model",
+      "tree_sha256": "11df18cbc426132d4f973627817c8d896eb403e7afcbaaacb9f1d13c758e2faf",
+      "file_count": 10,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-drawing-canvas": {
+      "path": "skills/audit-swiftui-drawing-canvas",
+      "tree_sha256": "e67d47d10aa551299bea3768f9c99f9952f2913712bfd4ae23200e0a148df921",
+      "file_count": 11,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-layout-and-tables": {
+      "path": "skills/audit-swiftui-layout-and-tables",
+      "tree_sha256": "3daf6a6eb636610e8ce0bf4d16fc209eddd2f8245f7502c0356c70fc2a428958",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-liquid-glass": {
+      "path": "skills/audit-swiftui-liquid-glass",
+      "tree_sha256": "fcfb5f89f4676c940c75c96817acf30f677a55417bc3703f6fc21004ae6495af",
+      "file_count": 12,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-localization": {
+      "path": "skills/audit-swiftui-localization",
+      "tree_sha256": "e413740f54a3a37c86c49d26dc20e5c43cee8488574b67761b74ebe330a3ec55",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-macos-nativeness": {
+      "path": "skills/audit-swiftui-macos-nativeness",
+      "tree_sha256": "f74497978c2843ab3b9eec6699fa3af15f0a5d773b693e1c063159f7ee338ccb",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-menus-commands": {
+      "path": "skills/audit-swiftui-menus-commands",
+      "tree_sha256": "982eb85f91457d9f4a1004d2c51d59b2865a0b00249365e2c97e592d0b809a2a",
+      "file_count": 10,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-navigation-toolbars": {
+      "path": "skills/audit-swiftui-navigation-toolbars",
+      "tree_sha256": "42afccafb7b490cca4f0f822d312361ade3522916492acca5fb323a1f094afaf",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-pointer-gestures": {
+      "path": "skills/audit-swiftui-pointer-gestures",
+      "tree_sha256": "b45bcee2ced1cce245fc2ad996ca8453275fbf439a1995257d9cac005c13a5af",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-previews": {
+      "path": "skills/audit-swiftui-previews",
+      "tree_sha256": "6e981758ac931c003cc1cf6079df08176116940ec4003612154dfc8eec8f5602",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-sandbox-files": {
+      "path": "skills/audit-swiftui-sandbox-files",
+      "tree_sha256": "313b5913631d411e30f2a6f0d7c9ed4d513ec5d7e15d9246e72f003904aa309f",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-scenes-windows": {
+      "path": "skills/audit-swiftui-scenes-windows",
+      "tree_sha256": "a15b84edc71064705201f7fb33e561c8bf1c514b7846f0a9c31fcec6b570ed21",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-state-observation": {
+      "path": "skills/audit-swiftui-state-observation",
+      "tree_sha256": "f3956f628d2929590429c6458ddff923422e1179101dc0b5d7807cf40906ace7",
+      "file_count": 12,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-state-restoration": {
+      "path": "skills/audit-swiftui-state-restoration",
+      "tree_sha256": "155a27117ad6d47697bd4cfac734586eb2ba79ccb76fae19b16d22ac3af91ad0",
+      "file_count": 9,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-swiftdata": {
+      "path": "skills/audit-swiftui-swiftdata",
+      "tree_sha256": "9df1d7261eb82e371079e3c62af9b6c3f50c332417b640c35c216f6378440c76",
+      "file_count": 11,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-typography-text": {
+      "path": "skills/audit-swiftui-typography-text",
+      "tree_sha256": "9d243e8b6fb19eb9bae714759fbe04ad0c791ff3227490973b825e274c37f87b",
+      "file_count": 8,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "audit-swiftui-view-performance": {
+      "path": "skills/audit-swiftui-view-performance",
+      "tree_sha256": "e7cc799fa7470612d97beabbaa54898316be74998ac1e909218cc00d24ee793c",
+      "file_count": 11,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "brainstorming": {
+      "path": "skills/brainstorming",
+      "tree_sha256": "3c213028e8e51e92a78e3d5833488e39ca0214bfcc3d733fab3a8e1343810827",
+      "file_count": 8,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/brainstorming"
+      }
+    },
+    "build-macos-swiftui": {
+      "path": "skills/build-macos-swiftui",
+      "tree_sha256": "2f79ceaa84eae14ed2048bc94975ce350a48ae91e778df6b56cb1146960b5387",
+      "file_count": 18,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "ci-cd-optimize": {
+      "path": "skills/ci-cd-optimize",
+      "tree_sha256": "e31e1603ab8ff9fb850c307b3bdf6487f253d42c8180ce953d6354d688a86209",
+      "file_count": 32,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "claude-handoff": {
+      "path": "skills/claude-handoff",
+      "tree_sha256": "c1d1876d93790c092ecb12b7ddc5d344766e5ad3cc6b375334db989252fee22a",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/in-progress/claude-handoff"
+      }
+    },
+    "code-review": {
+      "path": "skills/code-review",
+      "tree_sha256": "111f89c6a1013af33f5956e42cfdf4dcc37cbe250fa5015b8df7589a698a7017",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/code-review"
+      }
+    },
+    "codebase-design": {
+      "path": "skills/codebase-design",
+      "tree_sha256": "64d60e06e99ff63eea0a74cfc3fc366821a231f3656552c49679bebaa02168be",
+      "file_count": 4,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/codebase-design"
+      }
+    },
+    "dispatching-parallel-agents": {
+      "path": "skills/dispatching-parallel-agents",
+      "tree_sha256": "4b7e255cd6c298e75bba04b925f0402422cbc5cb2bb8880d3b89f535dc9a9b44",
+      "file_count": 1,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/dispatching-parallel-agents"
+      }
+    },
+    "domain-modeling": {
+      "path": "skills/domain-modeling",
+      "tree_sha256": "6cb7ac7d4f30984f696127069b84f89083ad5fe50784ff57d6ff9e722ad2d24b",
+      "file_count": 4,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/domain-modeling"
+      }
+    },
+    "finishing-a-development-branch": {
+      "path": "skills/finishing-a-development-branch",
+      "tree_sha256": "41484b8fc34a41a60b77b3e1ae1f1c6a5665962c767c252c0a788cabe7f5a87d",
+      "file_count": 1,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/finishing-a-development-branch"
+      }
+    },
+    "git-guardrails-claude-code": {
+      "path": "skills/git-guardrails-claude-code",
+      "tree_sha256": "bde181cfe2fc3fa41b7d420dd51094d93a9d9d65be4fc1287950e220d9e8635d",
+      "file_count": 3,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/misc/git-guardrails-claude-code"
+      }
+    },
+    "grill-with-docs": {
+      "path": "skills/grill-with-docs",
+      "tree_sha256": "5a261690e8c5306817c77f42cb831fc38b030abfabcbbdd8f05bd889d1cae760",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/grill-with-docs"
+      }
+    },
+    "grilling": {
+      "path": "skills/grilling",
+      "tree_sha256": "8d0b2dd73bc473f9ad48a8714c90b931154b3493b383131742af7f60b1ed1ec0",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/grilling"
+      }
+    },
+    "handoff": {
+      "path": "skills/handoff",
+      "tree_sha256": "ff2557fd1415f32e887188b9a0be6e19b4015b496e9af0d8c7a32e2114c999a8",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/handoff"
+      }
+    },
+    "herdr": {
+      "path": "skills/herdr",
+      "tree_sha256": "5ac403b4d592c5166ab82f0b3ce59624c4372d640f493f93dcb2174870dea62f",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/herdr"
+      }
+    },
+    "implement": {
+      "path": "skills/implement",
+      "tree_sha256": "0dacdda9b39379cb8b8231aac4a4db0c68d633bd12e73e53bc4515e999d8db9e",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/implement"
+      }
+    },
+    "improve-codebase-architecture": {
+      "path": "skills/improve-codebase-architecture",
+      "tree_sha256": "e129267d093395687f22fbbe49ea43aa427917ba5ef2e9a8c591754faf71c9ae",
+      "file_count": 3,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/improve-codebase-architecture"
+      }
+    },
+    "loop-me": {
+      "path": "skills/loop-me",
+      "tree_sha256": "1c2097fc772d3a6037ab1e5efd5bb3d0d9fe1b0f965361b739d438cf0c530d57",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/in-progress/loop-me"
+      }
+    },
+    "macos-app-patterns": {
+      "path": "skills/macos-app-patterns",
+      "tree_sha256": "c911f52cef4c3f9f298ade4c9dd07ed48eb4ae92d2c6bf5ac32b1e12cb9bd322",
+      "file_count": 2,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "migrate-to-shoehorn": {
+      "path": "skills/migrate-to-shoehorn",
+      "tree_sha256": "907c9b26462b14a2ae135be20fb3e5dbb36e6979683a62b52cecd2ffec8ba089",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/misc/migrate-to-shoehorn"
+      }
+    },
+    "project-manager": {
+      "path": "skills/project-manager",
+      "tree_sha256": "99b0eeaaa173f287295c4a727bcd900299aa36ee1cefa28ae692cec6ce4b1cf0",
+      "file_count": 7,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/project-manager"
+      }
+    },
+    "prototype": {
+      "path": "skills/prototype",
+      "tree_sha256": "6e1b76286b8b26650200c2279c5c1ca60024a3f852ec8c02afc91827f1732b5e",
+      "file_count": 4,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/prototype"
+      }
+    },
+    "receiving-code-review": {
+      "path": "skills/receiving-code-review",
+      "tree_sha256": "7443ace19654e610ca63a22f3e6ad2efed2176395861903b7de2a75d5a6cd848",
+      "file_count": 1,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/receiving-code-review"
+      }
+    },
+    "requesting-code-review": {
+      "path": "skills/requesting-code-review",
+      "tree_sha256": "a3206a7fd890aeb477cfa23d682ec6fa4cd6c1ced588fa274fd392d72aba1a1f",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/requesting-code-review"
+      }
+    },
+    "resolving-merge-conflicts": {
+      "path": "skills/resolving-merge-conflicts",
+      "tree_sha256": "acd0e0e450c6123e47173c5da2f2b669e24030fd86c9f54ad3cadc6c9cb18df2",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/resolving-merge-conflicts"
+      }
+    },
+    "run-agent-browser": {
+      "path": "skills/run-agent-browser",
+      "tree_sha256": "15d1930503e52c5891471be9782c4f0378c15b371c005db499a132bd70b6904f",
+      "file_count": 18,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/run-agent-browser"
+      }
+    },
+    "run-codex-review-loop": {
+      "path": "skills/run-codex-review-loop",
+      "tree_sha256": "64c9fd5a384d1e38974febc0292864409c8075a0937c1cbb33c8c95ead57b158",
+      "file_count": 6,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/run-codex-review-loop"
+      }
+    },
+    "run-repo-cleanup": {
+      "path": "skills/run-repo-cleanup",
+      "tree_sha256": "f8a54c5eeae79efe12efc5f835894c6a6207ce8217aa8891892a236e3917b626",
+      "file_count": 13,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/run-repo-cleanup"
+      }
+    },
+    "run-research": {
+      "path": "skills/run-research",
+      "tree_sha256": "8a672440c366fa0ede61766e1be5c71dbf61ca732be5275ec437bc4500d9a0c6",
+      "file_count": 8,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/run-research"
+      }
+    },
+    "setup-ts-deep-modules": {
+      "path": "skills/setup-ts-deep-modules",
+      "tree_sha256": "1b57d2d1001dcf876f6fe50083b4082b08b7b8afddd145376093cb231a56e2e7",
+      "file_count": 3,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/in-progress/setup-ts-deep-modules"
+      }
+    },
+    "subagent-driven-development": {
+      "path": "skills/subagent-driven-development",
+      "tree_sha256": "115e00c2433bd3b24cf9881c3928fbd377d863972a0fb2ab77c8ed94ff464b32",
+      "file_count": 8,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/subagent-driven-development"
+      }
+    },
+    "swiftui-examples": {
+      "path": "skills/swiftui-examples",
+      "tree_sha256": "b5842c4f9018b1ed459d3e8fd433e8f3b7b95451c258dcc7dc73c6aed326c824",
+      "file_count": 4,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "swiftui-modernize": {
+      "path": "skills/swiftui-modernize",
+      "tree_sha256": "d852120955072fcb0cfc898ede4ca763dbb6180ef128f7ac356a36d6a85d9f93",
+      "file_count": 2,
+      "classification": "first-party-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/plugin-swiftui",
+        "commit": null,
+        "upstream_path": null
+      }
+    },
+    "systematic-debugging": {
+      "path": "skills/systematic-debugging",
+      "tree_sha256": "a3186bceeedab4177a93f91d2becce5e5e7f00301a8aa88a19b1ca2ad6e7e9c6",
+      "file_count": 7,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/systematic-debugging"
+      }
+    },
+    "tdd": {
+      "path": "skills/tdd",
+      "tree_sha256": "3a2e5fbc63bdfd74dee0534a3c2f2de65ce71530a8df1be67d019c94b5b1d277",
+      "file_count": 4,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/tdd"
+      }
+    },
+    "teach": {
+      "path": "skills/teach",
+      "tree_sha256": "7bdcd8134ee894038c6e94badae0477f1032c7da5e645e4a75fb47e93ddc17e8",
+      "file_count": 6,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/teach"
+      }
+    },
+    "to-questionnaire": {
+      "path": "skills/to-questionnaire",
+      "tree_sha256": "cf70907b5537f84ee138f808cd979ca19878499a0d20e740ad822661c624f9fe",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/to-questionnaire"
+      }
+    },
+    "to-spec": {
+      "path": "skills/to-spec",
+      "tree_sha256": "15bf5b1e006ae462a31474ce46bed59a5fa56b36add9a144e79f4b39b8f4e384",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/to-spec"
+      }
+    },
+    "to-tickets": {
+      "path": "skills/to-tickets",
+      "tree_sha256": "10c8efd1a47054820352fa27119d974e3424d865ead99bef6885938eb87fca3c",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/to-tickets"
+      }
+    },
+    "triage": {
+      "path": "skills/triage",
+      "tree_sha256": "db348be45949ad3799c050081191007dd539a4a35c8bc2079bcb8cffd3ff7ef4",
+      "file_count": 4,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/triage"
+      }
+    },
+    "update-agent-config": {
+      "path": "skills/update-agent-config",
+      "tree_sha256": "2d5748c770ecd5b06c2f1c548a51cb6ce36e5ba5e1271fcc9d5b08ac02657982",
+      "file_count": 9,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Yiğit Konur",
+        "repository": "https://github.com/yigitkonur/skills-by-yigitkonur",
+        "commit": "8e14e6795a4c93dd031b8a8f1c923d38b10ee55c",
+        "upstream_path": "skills/update-agent-config"
+      }
+    },
+    "using-git-worktrees": {
+      "path": "skills/using-git-worktrees",
+      "tree_sha256": "2215410d82e01b8888a33262d9878e8c234e80a98495f3bd719abde5f1a1dfd1",
+      "file_count": 1,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/using-git-worktrees"
+      }
+    },
+    "verification-before-completion": {
+      "path": "skills/verification-before-completion",
+      "tree_sha256": "5e4e876074bb98d8bc2bfe3989f94a2e3f2827d8a1880bbdcc3530ef872e21ce",
+      "file_count": 1,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/verification-before-completion"
+      }
+    },
+    "wait-what": {
+      "path": "skills/wait-what",
+      "tree_sha256": "94d8a46894986e6ea2e87309671355d6435d32fa813f4d7cd39f9730923914d1",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/wait-what"
+      }
+    },
+    "wayfinder": {
+      "path": "skills/wayfinder",
+      "tree_sha256": "c9788217e69123273a817901b41eec0b38b4a15cc30a25d1eb0e9ca5d2a2ac21",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/wayfinder"
+      }
+    },
+    "wizard": {
+      "path": "skills/wizard",
+      "tree_sha256": "a800fb6e8812b409b7213d244a969500e32f15a678ee6c0b6445b5367576bb14",
+      "file_count": 3,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/engineering/wizard"
+      }
+    },
+    "writing-for-agents": {
+      "path": "skills/writing-for-agents",
+      "tree_sha256": "6f11fb29c87ec80f148d00e567303de7ec8bd5fdfcf3d1743a0f1aa604e6699f",
+      "file_count": 3,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/productivity/writing-for-agents"
+      }
+    },
+    "writing-fragments": {
+      "path": "skills/writing-fragments",
+      "tree_sha256": "5fb2a7c8e506fe3ae4dbd3972871282456b02ede92d8ff6963a8728f10a070f7",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/in-progress/writing-fragments"
+      }
+    },
+    "writing-plans": {
+      "path": "skills/writing-plans",
+      "tree_sha256": "8c209337c50b86cad473a2cce6e8448ae83f77b14fc8d115951db0a77ea4be99",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Jesse Vincent (Obra)",
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+        "upstream_path": "skills/writing-plans"
+      }
+    },
+    "writing-shape": {
+      "path": "skills/writing-shape",
+      "tree_sha256": "20244692558367cdcac461029043e6ac0d0cdad3f07a831a803a8dc82cbd2315",
+      "file_count": 2,
+      "classification": "upstream-snapshot",
+      "source": {
+        "author": "Matt Pocock",
+        "repository": "https://github.com/mattpocock/skills",
+        "commit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+        "upstream_path": "skills/in-progress/writing-shape"
+      }
+    }
+  },
+  "instructions": {
+    "sources": {
+      "agents": {
+        "path": "instructions/AGENTS.md",
+        "sha256": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb"
+      },
+      "gemini_extra": {
+        "path": "instructions/gemini.extra.md",
+        "sha256": "1f5e1e2d084cbb825745dbc0a55af43c164dd7ce7083f3ccba91b94bf1def401"
+      },
+      "mission_protocol": {
+        "path": "instructions/MISSION_PROTOCOL.md",
+        "sha256": "4eb8398b25ef8d8f78ee04d4769931d8c22ca60f0e85616104c5a3217c0a3107"
+      }
+    },
+    "installed": {
+      "claude": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
+      "codex": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
+      "droid": "a008d0c2035762f6fa7f9b736e5b150a0d7364ec87ff3c0d8da3db596c2ce1cb",
+      "gemini": "3bf4a8c22da13d1ebd9442c63e9190c8dbe589f0b836c067547c434d573e8795"
+    }
+  }
+}

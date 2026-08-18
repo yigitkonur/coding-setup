@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Resolve and ensure the working-tree directory SDD uses for one plan's
+# short-lived artifacts: task briefs, implementer reports, review packages,
+# and the progress ledger. Print the plan directory's absolute path.
+#
+# One directory per canonical plan path and controller run
+# (.superpowers/sdd/<plan-slug>-<path-hash>/<run-id>/). The path hash prevents
+# same-basename plans from colliding; SDD_RUN_ID prevents concurrent runs of
+# the same plan in one working tree from sharing mutable artifacts.
+#
+# The workspace lives in the working tree (not under .git/) because Claude Code
+# treats .git/ as a protected path and denies agent writes there — which blocks
+# an implementer subagent from writing its report file. A self-ignoring
+# .gitignore at .superpowers/sdd/ keeps every plan's workspace out of
+# `git status` and out of accidental commits without modifying any tracked file.
+#
+# Single source of truth for the workspace location, so task-brief and
+# review-package cannot drift to different directories.
+#
+# Usage: SDD_RUN_ID=<run-id> sdd-workspace PLAN_FILE
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: sdd-workspace PLAN_FILE" >&2
+  exit 2
+fi
+
+plan=$1
+[ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+
+run_id=${SDD_RUN_ID:-}
+case "$run_id" in
+  ''|.|..|*[!A-Za-z0-9._-]*)
+    echo "SDD_RUN_ID is required and must contain only letters, digits, '.', '_', or '-'" >&2
+    exit 2
+    ;;
+esac
+
+if command -v realpath >/dev/null 2>&1; then
+  plan_path=$(realpath "$plan")
+elif canonical=$(readlink -f "$plan" 2>/dev/null); then
+  plan_path=$canonical
+else
+  plan_dir=$(cd "$(dirname "$plan")" && pwd -P)
+  plan_path="$plan_dir/$(basename "$plan")"
+fi
+
+slug=$(basename "$plan_path" .md | sed 's/[^[:alnum:]._-]/-/g')
+[ -n "$slug" ] && [ "$slug" != "." ] && [ "$slug" != ".." ] \
+  || { echo "cannot derive a workspace name from: $plan" >&2; exit 2; }
+
+if command -v sha256sum >/dev/null 2>&1; then
+  plan_hash=$(printf '%s' "$plan_path" | sha256sum | awk '{print $1}')
+elif command -v shasum >/dev/null 2>&1; then
+  plan_hash=$(printf '%s' "$plan_path" | shasum -a 256 | awk '{print $1}')
+elif command -v openssl >/dev/null 2>&1; then
+  plan_hash=$(printf '%s' "$plan_path" | openssl dgst -sha256 | sed 's/^.*= //')
+else
+  echo "cannot hash canonical plan path: install sha256sum, shasum, or openssl" >&2
+  exit 2
+fi
+case "$plan_hash" in
+  ''|*[!0-9A-Fa-f]*)
+    echo "invalid SHA-256 output while hashing plan path" >&2
+    exit 2
+    ;;
+esac
+hash12=$(printf '%s' "$plan_hash" | cut -c1-12)
+
+root=$(git rev-parse --show-toplevel)
+base="$root/.superpowers/sdd"
+dir="$base/$slug-$hash12/$run_id"
+mkdir -p "$dir"
+
+ignore="$base/.gitignore"
+if [ -L "$ignore" ]; then
+  echo "refusing to modify symlinked ignore file: $ignore" >&2
+  exit 2
+elif [ ! -e "$ignore" ]; then
+  printf '*\n' > "$ignore"
+elif [ ! -f "$ignore" ]; then
+  echo "ignore path is not a regular file: $ignore" >&2
+  exit 2
+elif ! grep -Fqx '*' "$ignore"; then
+  if [ -s "$ignore" ] && [ -n "$(tail -c 1 "$ignore")" ]; then
+    printf '\n' >> "$ignore"
+  fi
+  printf '*\n' >> "$ignore"
+fi
+cd "$dir" && pwd
